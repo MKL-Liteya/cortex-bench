@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-11T16:05:00+03:00",
+ "generatedAt": "2026-12-11T16:50:00+03:00",
  "hardware": {
   "cpu": "Intel Xeon Emerald Rapids (family 6, model 207)",
   "cores": "8 vCPU",
@@ -21,7 +21,8 @@
   "stage51a": "0 ошибок: 800 000 массивов + 208 376 вершин",
   "superopt": "0 ошибок на 200 000 новых входов",
   "alphadev": "0 ошибок: все перестановок N=3..8 + 5^N кортежей + 100k случайных, 6 прогонов",
-  "sort256": "0 ошибок: 960 000 массивов N=256 + все замеры"
+  "sort256": "0 ошибок: 960 000 массивов N=256 + все замеры",
+  "sprint10mjson": "0 ошибок: 25 350 проверок сортировки + 220 000 JSON-входов"
  },
  "datasets": [
   {
@@ -3712,152 +3713,356 @@
     {
      "corpus": "citm",
      "size": "1.6MB",
-     "stage1_leader": 16.65,
-     "stage1_ours": 13.07,
-     "minify_leader": 23.64,
-     "minify_ours": 22.78
+     "stage1_leader": 16.69,
+     "stage1_ours": 16.18,
+     "minify_leader": 23.49,
+     "minify_ours": 22.68
     },
     {
      "corpus": "citm",
      "size": "4.9MB",
-     "stage1_leader": 16.58,
-     "stage1_ours": 13.15,
-     "minify_leader": 22.52,
-     "minify_ours": 21.61
+     "stage1_leader": 16.38,
+     "stage1_ours": 15.81,
+     "minify_leader": 22.48,
+     "minify_ours": 21.42
     },
     {
      "corpus": "citm",
      "size": "16.5MB",
-     "stage1_leader": 16.25,
-     "stage1_ours": 12.9,
-     "minify_leader": 21.95,
-     "minify_ours": 21.11
+     "stage1_leader": 16.02,
+     "stage1_ours": 15.05,
+     "minify_leader": 21.82,
+     "minify_ours": 20.96
     },
     {
      "corpus": "citm",
      "size": "64.2MB",
-     "stage1_leader": 16.22,
-     "stage1_ours": 12.71,
-     "minify_leader": 21.85,
-     "minify_ours": 20.98
+     "stage1_leader": 16.06,
+     "stage1_ours": 15.08,
+     "minify_leader": 21.8,
+     "minify_ours": 20.94
     },
     {
      "corpus": "nested",
      "size": "0.0MB",
-     "stage1_leader": 10.93,
-     "stage1_ours": 9.61,
-     "minify_leader": 22.14,
-     "minify_ours": 21.86
+     "stage1_leader": 10.99,
+     "stage1_ours": 9.16,
+     "minify_leader": 21.99,
+     "minify_ours": 21.1
     },
     {
      "corpus": "nested",
      "size": "1.0MB",
-     "stage1_leader": 8.43,
-     "stage1_ours": 7.66,
-     "minify_leader": 17.75,
-     "minify_ours": 11.86
+     "stage1_leader": 8.5,
+     "stage1_ours": 8.94,
+     "minify_leader": 18.19,
+     "minify_ours": 12.58
     },
     {
      "corpus": "nested",
      "size": "4.0MB",
-     "stage1_leader": 7.27,
-     "stage1_ours": 6.83,
-     "minify_leader": 14.91,
-     "minify_ours": 10.59
+     "stage1_leader": 7.23,
+     "stage1_ours": 7.32,
+     "minify_leader": 14.83,
+     "minify_ours": 10.81
     },
     {
      "corpus": "nested",
      "size": "16.0MB",
-     "stage1_leader": 6.98,
-     "stage1_ours": 6.54,
-     "minify_leader": 14.05,
-     "minify_ours": 10.15
+     "stage1_leader": 6.94,
+     "stage1_ours": 6.88,
+     "minify_leader": 14.08,
+     "minify_ours": 9.97
     },
     {
      "corpus": "nested",
      "size": "64.0MB",
-     "stage1_leader": 6.93,
-     "stage1_ours": 6.46,
-     "minify_leader": 14.04,
-     "minify_ours": 10.02
+     "stage1_leader": 6.88,
+     "stage1_ours": 6.74,
+     "minify_leader": 13.92,
+     "minify_ours": 9.91
     },
     {
      "corpus": "strings",
      "size": "0.0MB",
-     "stage1_leader": 9.84,
-     "stage1_ours": 8.74,
-     "minify_leader": 22.18,
-     "minify_ours": 21.37
+     "stage1_leader": 9.8,
+     "stage1_ours": 9.66,
+     "minify_leader": 22.09,
+     "minify_ours": 21.8
     },
     {
      "corpus": "strings",
      "size": "1.0MB",
-     "stage1_leader": 9.23,
-     "stage1_ours": 8.12,
-     "minify_leader": 20.49,
-     "minify_ours": 12.41
+     "stage1_leader": 9.34,
+     "stage1_ours": 9.93,
+     "minify_leader": 20.41,
+     "minify_ours": 12.35
     },
     {
      "corpus": "strings",
      "size": "4.0MB",
-     "stage1_leader": 8.65,
-     "stage1_ours": 8.49,
-     "minify_leader": 12.63,
-     "minify_ours": 10.95
+     "stage1_leader": 8.51,
+     "stage1_ours": 9.8,
+     "minify_leader": 12.68,
+     "minify_ours": 10.92
     },
     {
      "corpus": "strings",
      "size": "16.0MB",
-     "stage1_leader": 8.32,
-     "stage1_ours": 8.38,
-     "minify_leader": 11.73,
-     "minify_ours": 10.42
-    },
-    {
-     "corpus": "strings",
-     "size": "64.0MB",
      "stage1_leader": 8.26,
-     "stage1_ours": 8.3,
-     "minify_leader": 11.52,
-     "minify_ours": 10.38
+     "stage1_ours": 9.32,
+     "minify_leader": 11.58,
+     "minify_ours": 10.41
+    },
+    {
+     "corpus": "strings",
+     "size": "64.0MB",
+     "stage1_leader": 8.13,
+     "stage1_ours": 9.28,
+     "minify_leader": 11.35,
+     "minify_ours": 10.36
     },
     {
      "corpus": "twitter",
      "size": "1.2MB",
-     "stage1_leader": 14.82,
-     "stage1_ours": 11.95,
-     "minify_leader": 22.9,
-     "minify_ours": 19.88
+     "stage1_leader": 14.73,
+     "stage1_ours": 14.44,
+     "minify_leader": 22.88,
+     "minify_ours": 20.46
     },
     {
      "corpus": "twitter",
      "size": "4.2MB",
-     "stage1_leader": 13.91,
-     "stage1_ours": 11.52,
-     "minify_leader": 19.31,
-     "minify_ours": 17.63
+     "stage1_leader": 13.98,
+     "stage1_ours": 13.36,
+     "minify_leader": 18.16,
+     "minify_ours": 18.13
     },
     {
      "corpus": "twitter",
      "size": "16.3MB",
-     "stage1_leader": 13.24,
-     "stage1_ours": 11.16,
-     "minify_leader": 19.02,
-     "minify_ours": 17.47
+     "stage1_leader": 13.42,
+     "stage1_ours": 13.14,
+     "minify_leader": 18.95,
+     "minify_ours": 17.81
     },
     {
      "corpus": "twitter",
      "size": "64.4MB",
-     "stage1_leader": 13.49,
-     "stage1_ours": 10.96,
-     "minify_leader": 19.0,
-     "minify_ours": 17.4
+     "stage1_leader": 13.3,
+     "stage1_ours": 12.92,
+     "minify_leader": 18.9,
+     "minify_ours": 17.61
     }
    ],
-   "source": "sota-simd-production-bench/results_summary.md",
+   "source": "sota-10m-json-sprint/results/json_synth_run2.csv",
    "status": "verified",
-   "verification": "0 ошибок: 220 000+ входов на набор (финальный REPORT.md)",
-   "note": "simdjson 5.4.1 пока выигрывает: stage1 0.79–1.09× (geomean 0.90×). Спринт 2026-12-11: новый классификатор (maskz-vpermt2b) поднял geomean до 0.94×, но twitter/citm всё ещё 0.83–0.89×. Честный проигрыш."
+   "verification": "0 ошибок: 220 000 входов + точное совпадение индексов на 13 реальных файлах",
+   "note": "Спринт 2026-12-11 16:30–16:58 МСК, ядро stage1_v5: паритет с simdjson 5.4.1. Синтетика geomean 1.00–1.015× (strings ≥1 МБ 1.06–1.17×, twitter/citm 0.94–0.99×). 13 реальных файлов: geomean 0.976×, выигрыш gsoc-2018 1.05–1.08× и random 1.04–1.07×, остальные 0.91–0.99×. Честно: не обогнали."
+  },
+  {
+   "id": "sort-10m-sprint-1M",
+   "category": "sort",
+   "group": "sprint10m",
+   "type": "int32",
+   "dist": "uniform",
+   "label": "N=1M int32 · 10 распределений (lutqs)",
+   "title": "Сортировка 1M int32 по распределениям, нс/элемент",
+   "sub": "Один поток, медиана 9–15 прогонов, 2026-12-11 16:25–16:58 МСК.",
+   "note": "Честно: на uniform и 6 других распределениях Cortex lutqs проигрывает (0.55–0.74×). Выигрыш на sorted/reverse (12–31×) — только O(n)-детектор упорядоченного входа, не алгоритм. all_equal — паритет. Radix (LSD/MSD) отброшен по замерам: проход scatter 1.5–2.1 нс/эл.",
+   "noKeyFilter": true,
+   "x": {
+    "label": "распределение",
+    "scale": "linear",
+    "values": [
+     "uniform",
+     "sorted",
+     "reverse",
+     "nearly",
+     "few16",
+     "few4",
+     "equal",
+     "zipf",
+     "edge",
+     "pm1000"
+    ]
+   },
+   "metric": {
+    "id": "ns_per_elem",
+    "unit": "нс/эл",
+    "lowerIsBetter": true
+   },
+   "series": [
+    {
+     "kind": "leader",
+     "name": "Intel x86-simd-sort",
+     "values": [
+      2.56,
+      2.4978,
+      2.5282,
+      2.6877,
+      0.4541,
+      0.2605,
+      0.1085,
+      0.691,
+      1.447,
+      1.6756
+     ]
+    },
+    {
+     "kind": "leader",
+     "name": "Google vqsort",
+     "values": [
+      2.788,
+      2.9123,
+      2.9348,
+      3.3314,
+      0.4952,
+      0.2698,
+      0.1093,
+      0.7312,
+      1.6055,
+      1.4283
+     ]
+    },
+    {
+     "kind": "cortex",
+     "name": "Cortex lutqs in-place",
+     "values": [
+      3.817,
+      0.1122,
+      0.2102,
+      4.6568,
+      0.8246,
+      0.4076,
+      0.1125,
+      1.1528,
+      2.2623,
+      2.2616
+     ]
+    },
+    {
+     "kind": "cortex",
+     "name": "Cortex lutqs out-of-place",
+     "values": [
+      3.9398,
+      0.1126,
+      0.2107,
+      4.1081,
+      1.0883,
+      0.5949,
+      0.1124,
+      1.3953,
+      2.4471,
+      2.5586
+     ]
+    }
+   ],
+   "source": "sota-10m-json-sprint/results/sort10m_run*.csv",
+   "status": "verified",
+   "verification": "0 ошибок: 25 350 проверок против std::sort (10 распределений, INT_MIN/INT_MAX/0/-1, n=0..10M)"
+  },
+  {
+   "id": "sort-10m-sprint-10M",
+   "category": "sort",
+   "group": "sprint10m",
+   "type": "int32",
+   "dist": "uniform",
+   "label": "N=10M int32 · 10 распределений (lutqs)",
+   "title": "Сортировка 10M int32 по распределениям, нс/элемент",
+   "sub": "Один поток, медиана 9–15 прогонов, 2026-12-11 16:25–16:58 МСК.",
+   "note": "Честно: на uniform и 6 других распределениях Cortex lutqs проигрывает (0.55–0.74×). Выигрыш на sorted/reverse (12–31×) — только O(n)-детектор упорядоченного входа, не алгоритм. all_equal — паритет. Radix (LSD/MSD) отброшен по замерам: проход scatter 1.5–2.1 нс/эл.",
+   "noKeyFilter": true,
+   "x": {
+    "label": "распределение",
+    "scale": "linear",
+    "values": [
+     "uniform",
+     "sorted",
+     "reverse",
+     "nearly",
+     "few16",
+     "few4",
+     "equal",
+     "zipf",
+     "edge",
+     "pm1000"
+    ]
+   },
+   "metric": {
+    "id": "ns_per_elem",
+    "unit": "нс/эл",
+    "lowerIsBetter": true
+   },
+   "series": [
+    {
+     "kind": "leader",
+     "name": "Intel x86-simd-sort",
+     "values": [
+      2.9494,
+      2.9377,
+      3.0151,
+      3.2158,
+      0.5889,
+      0.3317,
+      0.1193,
+      0.7912,
+      1.9872,
+      1.2965
+     ]
+    },
+    {
+     "kind": "leader",
+     "name": "Google vqsort",
+     "values": [
+      3.2091,
+      3.4554,
+      3.4941,
+      3.9168,
+      0.6502,
+      0.3784,
+      0.1207,
+      0.8267,
+      1.9557,
+      1.4
+     ]
+    },
+    {
+     "kind": "cortex",
+     "name": "Cortex lutqs in-place",
+     "values": [
+      4.4891,
+      0.1129,
+      0.2439,
+      5.668,
+      0.9422,
+      0.566,
+      0.1268,
+      1.1961,
+      2.6723,
+      2.1186
+     ]
+    },
+    {
+     "kind": "cortex",
+     "name": "Cortex lutqs out-of-place",
+     "values": [
+      5.7972,
+      0.1145,
+      0.244,
+      6.2927,
+      1.6087,
+      1.1712,
+      0.1278,
+      1.9773,
+      3.8105,
+      3.3112
+     ]
+    }
+   ],
+   "source": "sota-10m-json-sprint/results/sort10m_run*.csv",
+   "status": "verified",
+   "verification": "0 ошибок: 25 350 проверок против std::sort (10 распределений, INT_MIN/INT_MAX/0/-1, n=0..10M)"
   }
  ],
  "pending": [
