@@ -77,11 +77,19 @@ function viewSssp(){
   chart:{type:'line',xLabels:xl,xTitle:'рёбер m',series,unit,lower,logY:true,ref:state.metric==='speedup'?1:null},table:seriesTable(series,xl,lower,unit)};
 }
 function viewSimd(){
- const opts=[{v:'simd-parquet',l:'Parquet bit-packed vs Apache Arrow'},{v:'simd-utf8',l:'UTF-8 vs simdutf'},{v:'simd-json',l:'JSON vs simdjson'}];
+ const opts=[{v:'simd-parquet',l:'Parquet bit-packed vs Apache Arrow'},{v:'simd-utf8',l:'UTF-8 vs simdutf'},{v:'simd-json',l:'JSON vs simdjson'}].concat(DATA.datasets.filter(x=>x.generic).map(x=>({v:x.id,l:x.title.replace(/, ГБ\/с$/,'')})));
  if(!state.ds||!opts.find(o=>o.v===state.ds))state.ds='simd-parquet';
  const d=dsById(state.ds);
  const sel=[selectEl('Тест',opts,state.ds,v=>{state.ds=v;state.size=0;render();})];
  const sp=state.metric==='speedup';
+ if(d.generic){
+  const R=d.rows,rat=R.map(r=>r.ours/r.leader),labels=R.map(r=>r.label);
+  const series=sp?[{name:d.oursName+' / '+d.leaderName,kind:'ours',values:rat}]:[{name:d.oursName,kind:'ours',values:R.map(r=>r.ours)},{name:d.leaderName,kind:'leader',values:R.map(r=>r.leader)}];
+  const wins=rat.filter(x=>x>1.0005).length;
+  return {title:d.title,sub:'Проверено. '+d.verification+'. Побед: '+wins+' из '+R.length+(d.summary?'; '+d.summary:'')+'.',note:d.note,sel,
+   chart:{type:'dots',rows:labels,series,unit:sp?'×':d.unit,lower:false,logX:sp?false:!!d.logX,ref:sp?1:null},
+   table:{cols:[d.labelCol||'Тест',d.leaderName+', '+d.unit,d.oursName+', '+d.unit,'×'],rows:R.map((r,i)=>[labels[i],r.leader,r.ours,rat[i].toFixed(2)+'×']),best:[],cortexRows:[]}};
+ }
  if(d.id==='simd-parquet'){
   sel.push(selectEl('Размер',d.sizes.map((s,i)=>({v:String(i),l:s.size})),String(state.size),v=>{state.size=+v;render();}));
   const S=d.sizes[state.size];const xl=S.w.map(String);
@@ -204,7 +212,7 @@ function info(){
  const dl=(id,o,lab)=>{const d=$(id);Object.keys(o).forEach(k=>{d.append(el('dt',{},lab[k]||k),el('dd',{},o[k]));});};
  dl('hw',DATA.hardware,{cpu:'Процессор',cores:'Ядра',cache:'Кэши',isa:'Наборы инструкций',ram:'Память',memcpy:'memcpy'});
  dl('tc',DATA.toolchain,{cxx:'C++',clang:'C++ (clang)',rust:'Rust',libs:'Библиотеки (git HEAD / версии)'});
- dl('ver',DATA.verification,{sortRef:'Сортировка (справочный)',ssspRef:'SSSP (справочный)',stage51a:'Stage 51A (PR #31)',superopt:'superopt_v3 (PR #30)',alphadev:'AlphaDev sort3–8 (спринт)',sort256:'N=256 colnet (спринт)'});
+ dl('ver',DATA.verification,{sortRef:'Сортировка (справочный)',ssspRef:'SSSP (справочный)',stage51a:'Stage 51A (PR #31)',superopt:'superopt_v3 (PR #30)',alphadev:'AlphaDev sort3–8 (спринт)',sort256:'N=256 colnet (спринт)',sprint10mjson:'Спринт 10M+JSON',sota1211:'SOTA-спринт 2026-12-11'});
  const p=$('pending');DATA.pending.forEach(x=>p.append(el('li',{},x.expects+' — '+x.plugAs)));
  const b=$('badges');[['0 ошибок','/ 800k+ массивов (Stage 51A)'],['0 расхождений','/ 208k вершин SSSP'],['0 FAIL','/ 504 справочных замера'],['0 ошибок','/ все N! перестановок AlphaDev N=3..8'],['AVX-512','Xeon Emerald Rapids']].forEach(([a,c])=>b.append(el('span',{class:'badge'},el('b',{},a),' '+c)));
  $('gen').textContent=DATA.generatedAt.replace('T',' ').slice(0,16)+' МСК';
