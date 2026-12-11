@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-11T14:50:00+03:00",
+ "generatedAt": "2026-12-11T16:05:00+03:00",
  "hardware": {
   "cpu": "Intel Xeon Emerald Rapids (family 6, model 207)",
   "cores": "8 vCPU",
@@ -12,13 +12,16 @@
  "toolchain": {
   "cxx": "g++ 14.2.0, -O3 -march=native",
   "rust": "rustc 1.85.1, target-cpu=native, fat LTO",
-  "libs": "x86-simd-sort a96a61d, Highway vqsort d5b54ec, pdqsort b1ef26a, ska_sort 2c14d4b, kxsort e2a1cc1, simdutf 9.5.1, simdjson 5.4.1, Arrow 18.1"
+  "libs": "x86-simd-sort a96a61d, Highway vqsort d5b54ec, pdqsort b1ef26a, ska_sort 2c14d4b, kxsort e2a1cc1, simdutf 9.5.1, simdjson 5.4.1, Arrow 18.1, AlphaDev asm (google-deepmind/alphadev)",
+  "clang": "clang 22.1.8 + LLVM libc++ 22 (ziglang), -O3 -march=native"
  },
  "verification": {
   "sortRef": "0 FAIL из 504 замеров",
   "ssspRef": "0 расхождений (13 алгоритмов × 12 графов × 5 источников), 480 P2P совпали",
   "stage51a": "0 ошибок: 800 000 массивов + 208 376 вершин",
-  "superopt": "0 ошибок на 200 000 новых входов"
+  "superopt": "0 ошибок на 200 000 новых входов",
+  "alphadev": "0 ошибок: все перестановок N=3..8 + 5^N кортежей + 100k случайных, 6 прогонов",
+  "sort256": "0 ошибок: 960 000 массивов N=256 + все замеры"
  },
  "datasets": [
   {
@@ -1536,6 +1539,412 @@
    "verification": "0 ошибок на 800 000 массивов"
   },
   {
+   "id": "sort-alphadev-int32",
+   "category": "sort",
+   "group": "alphadev",
+   "type": "int32",
+   "dist": "uniform",
+   "label": "AlphaDev · sort3–8 int32 · пропускная способность",
+   "title": "AlphaDev (DeepMind) sort3–sort8, int32: нс на массив (меньше — лучше)",
+   "sub": "Один поток, 16 384 независимых массива, GCC 14 -O3 -march=native, один бинарник; libc++ — clang 22. 2026-12-11 15:50–16:05 МСК.",
+   "note": "Честно: скалярный AlphaDev мы НЕ обогнали скалярным кодом. Выигрыш — только SIMD на один массив (N=4..8, 1.37–2.88×) и пакетные AVX-512 ядра (16 массивов за вызов, 2.8–8.3×), это другой API.",
+   "noKeyFilter": true,
+   "x": {
+    "label": "N (элементов в массиве)",
+    "scale": "linear",
+    "values": [
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ]
+   },
+   "metric": {
+    "id": "ns_per_array",
+    "unit": "нс/массив",
+    "lowerIsBetter": true
+   },
+   "series": [
+    {
+     "kind": "leader",
+     "name": "AlphaDev asm (дословно)",
+     "values": [
+      0.881,
+      1.38,
+      2.421,
+      3.163,
+      4.366,
+      5.014
+     ]
+    },
+    {
+     "kind": "leader",
+     "name": "libc++ branchless (clang)",
+     "values": [
+      2.384,
+      1.38,
+      2.396,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "kind": "baseline",
+     "name": "libc++ branchless (gcc, ветвится)",
+     "values": [
+      3.001,
+      1.555,
+      3.971,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "kind": "leader",
+     "name": "std::sort LLVM libc++ 22 (clang)",
+     "values": [
+      3.16,
+      3.72,
+      4.689,
+      33.299,
+      41.945,
+      50.019
+     ]
+    },
+    {
+     "kind": "leader",
+     "name": "Intel x86-simd-sort",
+     "values": [
+      17.082,
+      16.869,
+      17.319,
+      16.174,
+      16.997,
+      16.036
+     ]
+    },
+    {
+     "kind": "leader",
+     "name": "Google vqsort",
+     "values": [
+      4.505,
+      4.478,
+      9.772,
+      9.94,
+      10.227,
+      11.084
+     ]
+    },
+    {
+     "kind": "baseline",
+     "name": "std::sort (libstdc++)",
+     "values": [
+      11.925,
+      18.717,
+      27.567,
+      34.17,
+      44.581,
+      53.997
+     ]
+    },
+    {
+     "kind": "cortex",
+     "name": "Cortex скалярная сеть (cmov)",
+     "values": [
+      0.949,
+      1.55,
+      2.505,
+      3.385,
+      4.381,
+      5.262
+     ]
+    },
+    {
+     "kind": "cortex",
+     "name": "Cortex SIMD один массив (xmm/ymm)",
+     "values": [
+      1.101,
+      0.788,
+      1.763,
+      1.761,
+      2.413,
+      1.742
+     ]
+    },
+    {
+     "kind": "cortex",
+     "name": "Cortex AVX-512 пакет AoS (16 массивов)",
+     "values": [
+      0.311,
+      0.367,
+      0.631,
+      0.847,
+      1.488,
+      0.844
+     ]
+    },
+    {
+     "kind": "cortex",
+     "name": "Cortex AVX-512 пакет SoA (16 в zmm)",
+     "values": [
+      0.188,
+      0.256,
+      0.359,
+      0.402,
+      0.527,
+      0.724
+     ]
+    }
+   ],
+   "source": "sota-alphadev-sprint/results/tiny_*_run{1,2,3}.csv (медиана 3 прогонов)",
+   "status": "verified",
+   "verification": "0 ошибок: все N! перестановок ×2 набора значений + все 5^N кортежей {MIN,-1,0,1,MAX} + 100 000 случайных (до 571 280 массивов на N), 6 прогонов"
+  },
+  {
+   "id": "sort-alphadev-int32-latency",
+   "category": "sort",
+   "group": "alphadev",
+   "type": "int32",
+   "dist": "uniform",
+   "label": "AlphaDev · sort3–8 int32 · задержка цепочки",
+   "title": "AlphaDev sort3–sort8, int32: задержка зависимой цепочки, нс (меньше — лучше)",
+   "sub": "Следующий массив выбирается по результату предыдущего (L1, store→load). Чувствительность стенда ±1.4 нс.",
+   "note": "По задержке побед не заявляем: скаляр Cortex ≈ AlphaDev (в пределах ±1.4 нс), SIMD на один массив заметно хуже (6–12 нс).",
+   "noKeyFilter": true,
+   "x": {
+    "label": "N (элементов в массиве)",
+    "scale": "linear",
+    "values": [
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ]
+   },
+   "metric": {
+    "id": "ns_latency",
+    "unit": "нс",
+    "lowerIsBetter": true
+   },
+   "series": [
+    {
+     "kind": "leader",
+     "name": "AlphaDev asm (дословно)",
+     "values": [
+      4.693,
+      4.597,
+      6.347,
+      6.465,
+      7.33,
+      6.618
+     ]
+    },
+    {
+     "kind": "cortex",
+     "name": "Cortex скалярная сеть (cmov)",
+     "values": [
+      4.745,
+      5.103,
+      6.103,
+      6.62,
+      7.82,
+      8.04
+     ]
+    },
+    {
+     "kind": "cortex",
+     "name": "Cortex SIMD один массив (xmm/ymm)",
+     "values": [
+      6.042,
+      6.523,
+      10.892,
+      10.767,
+      12.258,
+      11.735
+     ]
+    }
+   ],
+   "source": "sota-alphadev-sprint/results/tiny_*_run{1,2,3}.csv (медиана 3 прогонов)",
+   "status": "verified",
+   "verification": "0 ошибок: все N! перестановок ×2 набора значений + все 5^N кортежей {MIN,-1,0,1,MAX} + 100 000 случайных (до 571 280 массивов на N), 6 прогонов"
+  },
+  {
+   "id": "sort-256-int32",
+   "category": "sort",
+   "group": "sprint256",
+   "type": "int32",
+   "dist": "uniform",
+   "label": "N=256 int32 · 7 распределений (colnet)",
+   "title": "Сортировка 256 int32 по распределениям, нс/элемент",
+   "sub": "Один поток, 8 192 массива на распределение, медиана 4 прогонов. 2026-12-11.",
+   "note": "Cortex colnet: оптимальная 60-компараторная сеть Грина по столбцам 16 zmm + битонные слияния. Быстрее лучшего из x86-simd-sort/vqsort на всех 7 распределениях, но с небольшим запасом: 1.02–1.07×.",
+   "noKeyFilter": true,
+   "x": {
+    "label": "распределение",
+    "scale": "linear",
+    "values": [
+     "uniform",
+     "nearly",
+     "few16",
+     "reverse",
+     "sorted",
+     "dups4",
+     "equal"
+    ]
+   },
+   "metric": {
+    "id": "ns_per_elem",
+    "unit": "нс/эл",
+    "lowerIsBetter": true
+   },
+   "series": [
+    {
+     "kind": "leader",
+     "name": "Intel x86-simd-sort",
+     "values": [
+      0.7149,
+      0.7566,
+      0.7551,
+      0.7554,
+      0.751,
+      0.7503,
+      0.7619
+     ]
+    },
+    {
+     "kind": "leader",
+     "name": "Google vqsort",
+     "values": [
+      0.7238,
+      0.7631,
+      0.7687,
+      0.7502,
+      0.7591,
+      0.757,
+      0.7641
+     ]
+    },
+    {
+     "kind": "cortex",
+     "name": "Cortex stage2 regnet (битонная)",
+     "values": [
+      0.714,
+      0.7569,
+      0.7699,
+      0.7519,
+      0.7515,
+      0.755,
+      0.7635
+     ]
+    },
+    {
+     "kind": "cortex",
+     "name": "Cortex colnet (60-CE + слияния)",
+     "values": [
+      0.668,
+      0.74,
+      0.7314,
+      0.7237,
+      0.7188,
+      0.7204,
+      0.7345
+     ]
+    },
+    {
+     "kind": "baseline",
+     "name": "std::sort (libstdc++)",
+     "values": [
+      24.4514,
+      6.5108,
+      18.7197,
+      2.1862,
+      2.7296,
+      11.7526,
+      2.5843
+     ]
+    }
+   ],
+   "source": "sota-alphadev-sprint/results/sort256_run*.csv",
+   "status": "verified",
+   "verification": "0 ошибок: 960000 массивов проверки (12 видов, INT_MIN/INT_MAX) + все замеры"
+  },
+  {
+   "id": "sort-stage2-int32-uniform",
+   "category": "sort",
+   "group": "stage2",
+   "type": "int32",
+   "dist": "uniform",
+   "label": "Stage 2 · int32 uniform (N=16…10M)",
+   "title": "Stage 2: сортировка int32 uniform, нс/элемент",
+   "sub": "Один поток (taskset), x86-simd-sort и vqsort в том же бинарнике. 2026-12-11 14:29–14:58 МСК.",
+   "note": "Победы на N=16/32/64 (2.06×/1.33×/1.07×), ничья на 128/256, проигрыш на 10M (0.62×).",
+   "noKeyFilter": true,
+   "x": {
+    "label": "N (элементов)",
+    "scale": "log",
+    "values": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     10000000
+    ]
+   },
+   "metric": {
+    "id": "ns_per_elem",
+    "unit": "нс/эл",
+    "lowerIsBetter": true
+   },
+   "series": [
+    {
+     "kind": "leader",
+     "name": "Intel x86-simd-sort",
+     "values": [
+      0.6627,
+      0.5557,
+      0.5393,
+      0.5886,
+      0.7341,
+      2.9526
+     ]
+    },
+    {
+     "kind": "leader",
+     "name": "Google vqsort",
+     "values": [
+      1.1679,
+      0.7641,
+      0.789,
+      0.5933,
+      0.7272,
+      3.2013
+     ]
+    },
+    {
+     "kind": "cortex",
+     "name": "Cortex regnet / radix8+9 (10M)",
+     "values": [
+      0.3222,
+      0.4164,
+      0.5023,
+      0.5825,
+      0.7259,
+      4.7725
+     ]
+    }
+   ],
+   "source": "sota-sort-sssp-bench/stage2/sort2_small_run{2,3}.csv, sort2_big.csv (лучший из 2 прогонов)",
+   "status": "verified",
+   "verification": "0 ошибок: 500 000 тестов сетей + 400 000 частичных + 300 000 гибрид"
+  },
+  {
    "id": "sssp-ref-road_grid+shortcuts",
    "category": "sssp",
    "group": "reference",
@@ -2193,6 +2602,48 @@
    "source": "MKL-Liteya/cortex master, PR #31",
    "status": "verified",
    "verification": "0 расхождений на 208 376 вершинах"
+  },
+  {
+   "id": "sssp-stage2",
+   "category": "sssp",
+   "group": "stage2",
+   "label": "Stage 2 · 1 поток, ~8M рёбер",
+   "title": "Stage 2: SSSP 1 поток, ~8M рёбер (против GAPBS и radix heap)",
+   "cortexLabel": "Cortex Dial + bitmask + prefetch",
+   "baseLabel": "Лучший классический (GAPBS Δ-stepping / radix heap)",
+   "cases": [
+    {
+     "graph": "Дорожный 2.0M верш./8.0M рёбер",
+     "cortex": "Dial bitmask+pf16",
+     "cortex_ms": 90.334,
+     "cortex_mteps": 88.47,
+     "base": "GAPBS Δ-stepping Δ=256",
+     "base_ms": 161.566,
+     "gain_pct": 78.9
+    },
+    {
+     "graph": "Случайный ER 1M верш./8M рёбер",
+     "cortex": "Dial bitmask+pf8",
+     "cortex_ms": 68.371,
+     "cortex_mteps": 117.01,
+     "base": "GAPBS Δ-stepping Δ=8",
+     "base_ms": 127.968,
+     "gain_pct": 87.2
+    },
+    {
+     "graph": "R-MAT 524k верш./8M рёбер",
+     "cortex": "Dial+AVX-512 gather+pf16",
+     "cortex_ms": 29.589,
+     "cortex_mteps": 270.37,
+     "base": "Radix-Heap",
+     "base_ms": 46.314,
+     "gain_pct": 56.5
+    }
+   ],
+   "source": "sota-sort-sssp-bench/stage2/sssp2_final.csv",
+   "status": "verified",
+   "verification": "0 расхождений с эталоном Дейкстры",
+   "note": "8 потоков: 0.9–1.3× под нагрузкой бокса — не доказано, не заявляем."
   },
   {
    "id": "p2p-ref",
@@ -3044,8 +3495,8 @@
     }
    ],
    "source": "sota-simd-production-bench/results_summary.md",
-   "status": "preliminary",
-   "verification": "0 ошибок: 220 000 входов, 1 766 695 проверок"
+   "status": "verified",
+   "verification": "0 ошибок: 220 000+ входов на набор (финальный REPORT.md)"
   },
   {
    "id": "simd-utf8",
@@ -3248,8 +3699,8 @@
     }
    ],
    "source": "sota-simd-production-bench/results_summary.md",
-   "status": "preliminary",
-   "verification": "0 ошибок: 34 110 816 входов (вкл. исчерпывающий перебор)"
+   "status": "verified",
+   "verification": "0 ошибок: 220 000+ входов на набор (финальный REPORT.md)"
   },
   {
    "id": "simd-json",
@@ -3404,23 +3855,12 @@
     }
    ],
    "source": "sota-simd-production-bench/results_summary.md",
-   "status": "preliminary",
-   "verification": "0 расхождений на 220 000 входов"
+   "status": "verified",
+   "verification": "0 ошибок: 220 000+ входов на набор (финальный REPORT.md)",
+   "note": "simdjson 5.4.1 пока выигрывает: stage1 0.79–1.09× (geomean 0.90×). Спринт 2026-12-11: новый классификатор (maskz-vpermt2b) поднял geomean до 0.94×, но twitter/citm всё ещё 0.83–0.89×. Честный проигрыш."
   }
  ],
  "pending": [
-  {
-   "id": "sort-stage2",
-   "expects": "sota-sort-sssp-bench/STAGE2_REPORT.md",
-   "plugAs": "datasets[] с category \"sort\" или \"sssp\", group \"stage2\", тот же формат, что у sort-ref-*/sssp-ref-*",
-   "status": "pending"
-  },
-  {
-   "id": "simd-prod-report",
-   "expects": "sota-simd-production-bench/REPORT.md",
-   "plugAs": "заменить status \"preliminary\" на \"verified\" у simd-*",
-   "status": "pending"
-  },
   {
    "id": "stage51b",
    "expects": "cortex Stage 51B (Parquet 33 ширины + Dreaming v3)",

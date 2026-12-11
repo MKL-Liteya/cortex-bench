@@ -33,15 +33,15 @@ function viewSort(){
  if(!state.ds||!opts.find(o=>o.id===state.ds))state.ds='sort-stage51a-int32-uniform';
  const d=dsById(state.ds);
  let series=d.series.slice();
- if(state.filter==='key')series=series.filter(s=>KEY_SORT.includes(s.name));
- let unit='нс/эл',lower=true,logY=true;
- if(state.metric==='mels'){series=series.map(s=>({...s,values:s.values.map(v=>v==null?null:1000/v)}));unit='Мэл/с';lower=false;}
+ if(state.filter==='key'&&!d.noKeyFilter)series=series.filter(s=>KEY_SORT.includes(s.name));
+ let unit=(d.metric&&d.metric.unit)||'нс/эл',lower=true,logY=true;
+ if(state.metric==='mels'){series=series.map(s=>({...s,values:s.values.map(v=>v==null?null:1000/v)}));unit=d.metric&&d.metric.id==='ns_per_array'?'М массивов/с':'Мэл/с';lower=false;}
  if(state.metric==='speedup'){series=speedupSeries(series,true);unit='× к лучшему лидеру';lower=false;}
  const xl=d.x.values.map(fmtN);
- const sel=[selectEl('Набор',opts.map(o=>({v:o.id,l:o.group==='stage51a'?'Stage 51A · int32 uniform (cortex)':'Справочный · '+o.type+' · '+DIST_RU[o.dist]})),state.ds,v=>{state.ds=v;render();}),
+ const sel=[selectEl('Набор',opts.map(o=>({v:o.id,l:o.label?o.label:o.group==='stage51a'?'Stage 51A · int32 uniform (cortex)':'Справочный · '+o.type+' · '+DIST_RU[o.dist]})),state.ds,v=>{state.ds=v;render();}),
   selectEl('Серии',[{v:'key',l:'Ключевые'},{v:'all',l:'Все реализации'}],state.filter,v=>{state.filter=v;render();})];
- return {title:d.title.replace(d.dist,DIST_RU[d.dist]||d.dist),sub:'Один поток, '+(d.group==='stage51a'?'стенд Stage 51A':'справочный стенд 2026-12-11 13:18–13:28 МСК')+'. '+(d.verification||DATA.verification.sortRef)+'.',
-  note:state.metric==='speedup'?'Ускорение = время лучшего лидера (x86-simd-sort / vqsort) в той же ячейке ÷ время реализации. >1× — быстрее лидера.':(d.group==='stage51a'?'Stage 51A и справочный стенд — разные прогоны; числа между ними не смешиваются.':'«Nano bitonic net16» — ручная сеть Nano, не синтез cortex.'),
+ return {title:d.title.replace(d.dist,DIST_RU[d.dist]||d.dist),sub:d.sub?(d.sub+' '+d.verification+'.'):('Один поток, '+(d.group==='stage51a'?'стенд Stage 51A':'справочный стенд 2026-12-11 13:18–13:28 МСК')+'. '+(d.verification||DATA.verification.sortRef)+'.'),
+  note:(d.note&&state.metric!=='speedup')?d.note:state.metric==='speedup'?'Ускорение = время лучшего лидера (kind «лидер») в той же ячейке ÷ время реализации. >1× — быстрее лидера.':(d.group==='stage51a'?'Stage 51A и справочный стенд — разные прогоны; числа между ними не смешиваются.':'«Nano bitonic net16» — ручная сеть Nano, не синтез cortex.'),
   sel,chart:{type:'line',xLabels:xl,xTitle:d.x.label,series,unit,lower,logY:state.metric!=='speedup'?logY:true,ref:state.metric==='speedup'?1:null},
   table:seriesTable(series,xl,lower,unit)};
 }
@@ -49,14 +49,14 @@ function viewSssp(){
  const opts=DATA.datasets.filter(d=>d.category==='sssp');
  if(!state.ds||!opts.find(o=>o.id===state.ds))state.ds='sssp-stage51a';
  const d=dsById(state.ds);
- const sel=[selectEl('Граф',opts.map(o=>({v:o.id,l:o.id==='sssp-stage51a'?'Stage 51A · cortex (3 графа)':o.id==='p2p-ref'?'Point-to-point (справочный)':o.title.replace('SSSP: ','Справочный · ')})),state.ds,v=>{state.ds=v;render();})];
- if(d.id==='sssp-stage51a'){
+ const sel=[selectEl('Граф',opts.map(o=>({v:o.id,l:o.label?o.label:o.id==='sssp-stage51a'?'Stage 51A · cortex (3 графа)':o.id==='p2p-ref'?'Point-to-point (справочный)':o.title.replace('SSSP: ','Справочный · ')})),state.ds,v=>{state.ds=v;render();})];
+ if(d.cases&&d.id!=='p2p-ref'){
   const rows=d.cases.map(c=>c.graph);let series,unit,lower;
-  if(state.metric==='mteps'){series=[{name:'Cortex (radix_simd / delta_vec)',kind:'cortex',values:d.cases.map(c=>c.cortex_mteps)}];unit='MTEPS';lower=false;}
+  if(state.metric==='mteps'){series=[{name:d.cortexLabel||'Cortex (radix_simd / delta_vec)',kind:'cortex',values:d.cases.map(c=>c.cortex_mteps)}];unit='MTEPS';lower=false;}
   else if(state.metric==='speedup'){series=[{name:'Cortex к лучшему базовому',kind:'cortex',values:d.cases.map(c=>c.base_ms/c.cortex_ms)}];unit='×';lower=false;}
-  else {series=[{name:'Cortex (radix_simd / delta_vec)',kind:'cortex',values:d.cases.map(c=>c.cortex_ms)},{name:'Классический (Radix-Heap / Delta-stepping)',kind:'leader',values:d.cases.map(c=>c.base_ms)}];unit='мс';lower=true;}
+  else {series=[{name:d.cortexLabel||'Cortex (radix_simd / delta_vec)',kind:'cortex',values:d.cases.map(c=>c.cortex_ms)},{name:d.baseLabel||'Классический (Radix-Heap / Delta-stepping)',kind:'leader',values:d.cases.map(c=>c.base_ms)}];unit='мс';lower=true;}
   const tbl={cols:['Граф','Cortex','Cortex, мс','MTEPS','База','База, мс','Выигрыш'],rows:d.cases.map(c=>[c.graph,c.cortex,c.cortex_ms,c.cortex_mteps,c.base,c.base_ms,'+'+c.gain_pct+'%']),best:[],cortexRows:[]};
-  return {title:d.title,sub:'Один поток. '+d.verification+'.',note:state.metric==='mteps'?'MTEPS для базовых реализаций в PR #31 не публиковались — показываем только cortex.':'Дорожный граф: +0.5% — фактически ничья, честно не считаем это победой.',sel,
+  return {title:d.title,sub:'Один поток. '+d.verification+'.',note:d.note?d.note:state.metric==='mteps'?'MTEPS для базовых реализаций в PR #31 не публиковались — показываем только cortex.':'Дорожный граф: +0.5% — фактически ничья, честно не считаем это победой.',sel,
    chart:{type:'dots',rows,series,unit,lower,logX:false,ref:state.metric==='speedup'?1:null},table:tbl};
  }
  if(d.id==='p2p-ref'){
@@ -87,7 +87,7 @@ function viewSimd(){
   const S=d.sizes[state.size];const xl=S.w.map(String);
   let series=[{name:'Nano AVX-512 (подбор ядра)',kind:'ours',values:S.ours},{name:'Ручной слитный AVX-512',kind:'baseline',values:S.fused},{name:'Apache Arrow 18.1',kind:'leader',values:S.arrow}];
   if(sp)series=[{name:'Nano / Arrow',kind:'ours',values:S.ours.map((v,i)=>v/S.arrow[i])},{name:'Nano / ручной слитный',kind:'baseline',values:S.ours.map((v,i)=>v/S.fused[i])}];
-  return {title:d.title+' · '+S.size,sub:'Предварительно (финальный REPORT.md ещё не готов). '+d.verification+'.',note:'Это ручные ядра Nano, а не синтез cortex. Ширины 0/1/8/16/32 тривиальные.',sel,
+  return {title:d.title+' · '+S.size,sub:'Проверено (финальный REPORT.md). '+d.verification+'.',note:'Это ручные ядра Nano, а не синтез cortex. Ширины 0/1/8/16/32 тривиальные.',sel,
    chart:{type:'line',xLabels:xl,xTitle:'битовая ширина w',series,unit:sp?'×':'Гзнач/с',lower:false,logY:true,ref:sp?1:null,sparseTicks:true},table:seriesTable(series,xl,false,sp?'×':'Гзнач/с')};
  }
  if(d.id==='simd-utf8'){
@@ -95,14 +95,14 @@ function viewSimd(){
   const R=d.rows.filter(r=>r.size===sizes[Math.min(state.size,sizes.length-1)]);const rows=R.map(r=>r.corpus);
   const series=sp?[{name:'Валидация: Nano / simdutf',kind:'ours',values:R.map(r=>r.validate_ours/r.validate_leader)},{name:'Подсчёт символов: Nano / simdutf',kind:'baseline',values:R.map(r=>r.count_ours/r.count_leader)}]
    :[{name:'Валидация · Nano',kind:'ours',values:R.map(r=>r.validate_ours)},{name:'Валидация · simdutf',kind:'leader',values:R.map(r=>r.validate_leader)},{name:'Подсчёт · Nano',kind:'ours2',values:R.map(r=>r.count_ours)},{name:'Подсчёт · simdutf',kind:'leader',values:R.map(r=>r.count_leader)}];
-  return {title:d.title+' · '+sizes[Math.min(state.size,sizes.length-1)],sub:'Предварительно. '+d.verification+'.',note:'На twitter-корпусе валидация Nano медленнее simdutf — показываем как есть.',sel,
+  return {title:d.title+' · '+sizes[Math.min(state.size,sizes.length-1)],sub:'Проверено. '+d.verification+'.',note:'На twitter-корпусе валидация Nano медленнее simdutf — показываем как есть.',sel,
    chart:{type:'dots',rows,series,unit:sp?'×':'ГБ/с',lower:false,logX:!sp,ref:sp?1:null},
    table:{cols:['Корпус','Валидация simdutf','Валидация Nano','×','Подсчёт simdutf','Подсчёт Nano','×'],rows:R.map(r=>[r.corpus,r.validate_leader,r.validate_ours,(r.validate_ours/r.validate_leader).toFixed(2)+'×',r.count_leader,r.count_ours,(r.count_ours/r.count_leader).toFixed(2)+'×']),best:[],cortexRows:[]}};
  }
  const rows=d.rows.map(r=>r.corpus+' '+r.size);
  const series=sp?[{name:'stage1: Nano / simdjson',kind:'ours',values:d.rows.map(r=>r.stage1_ours/r.stage1_leader)},{name:'minify: Nano / simdjson',kind:'baseline',values:d.rows.map(r=>r.minify_ours/r.minify_leader)}]
   :[{name:'stage1 · Nano',kind:'ours',values:d.rows.map(r=>r.stage1_ours)},{name:'stage1 · simdjson',kind:'leader',values:d.rows.map(r=>r.stage1_leader)}];
- return {title:d.title,sub:'Предварительно. '+d.verification+'.',note:'Здесь simdjson пока лидирует почти везде (Nano 0.78–1.01×) — честный проигрыш.',sel,
+ return {title:d.title,sub:'Проверено. '+d.verification+'.',note:d.note||'Здесь simdjson пока лидирует почти везде — честный проигрыш.',sel,
   chart:{type:'dots',rows,series,unit:sp?'×':'ГБ/с',lower:false,logX:false,ref:sp?1:null},
   table:{cols:['Корпус','stage1 simdjson','stage1 Nano','×','minify simdjson','minify Nano','×'],rows:d.rows.map((r,i)=>[rows[i],r.stage1_leader,r.stage1_ours,(r.stage1_ours/r.stage1_leader).toFixed(2)+'×',r.minify_leader,r.minify_ours,(r.minify_ours/r.minify_leader).toFixed(2)+'×']),best:[],cortexRows:[]}};
 }
@@ -203,10 +203,10 @@ function render(){
 function info(){
  const dl=(id,o,lab)=>{const d=$(id);Object.keys(o).forEach(k=>{d.append(el('dt',{},lab[k]||k),el('dd',{},o[k]));});};
  dl('hw',DATA.hardware,{cpu:'Процессор',cores:'Ядра',cache:'Кэши',isa:'Наборы инструкций',ram:'Память',memcpy:'memcpy'});
- dl('tc',DATA.toolchain,{cxx:'C++',rust:'Rust',libs:'Библиотеки (git HEAD / версии)'});
- dl('ver',DATA.verification,{sortRef:'Сортировка (справочный)',ssspRef:'SSSP (справочный)',stage51a:'Stage 51A (PR #31)',superopt:'superopt_v3 (PR #30)'});
+ dl('tc',DATA.toolchain,{cxx:'C++',clang:'C++ (clang)',rust:'Rust',libs:'Библиотеки (git HEAD / версии)'});
+ dl('ver',DATA.verification,{sortRef:'Сортировка (справочный)',ssspRef:'SSSP (справочный)',stage51a:'Stage 51A (PR #31)',superopt:'superopt_v3 (PR #30)',alphadev:'AlphaDev sort3–8 (спринт)',sort256:'N=256 colnet (спринт)'});
  const p=$('pending');DATA.pending.forEach(x=>p.append(el('li',{},x.expects+' — '+x.plugAs)));
- const b=$('badges');[['0 ошибок','/ 800k+ массивов (Stage 51A)'],['0 расхождений','/ 208k вершин SSSP'],['0 FAIL','/ 504 справочных замера'],['AVX-512','Xeon Emerald Rapids']].forEach(([a,c])=>b.append(el('span',{class:'badge'},el('b',{},a),' '+c)));
+ const b=$('badges');[['0 ошибок','/ 800k+ массивов (Stage 51A)'],['0 расхождений','/ 208k вершин SSSP'],['0 FAIL','/ 504 справочных замера'],['0 ошибок','/ все N! перестановок AlphaDev N=3..8'],['AVX-512','Xeon Emerald Rapids']].forEach(([a,c])=>b.append(el('span',{class:'badge'},el('b',{},a),' '+c)));
  $('gen').textContent=DATA.generatedAt.replace('T',' ').slice(0,16)+' МСК';
 }
 fetch('data/benchmarks.json').then(r=>r.json()).then(d=>{DATA=d;info();render();}).catch(e=>{document.querySelector('.wrap').append(el('p',{class:'note'},'Не удалось загрузить data/benchmarks.json: '+e+'. Запустите локальный сервер: python3 -m http.server'));});
