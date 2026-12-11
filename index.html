@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CortexBench — сравнение с мировыми лидерами</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="wrap">
+  <header class="head">
+    <div class="brand">CortexBench <span class="ver">v1</span></div>
+    <h1>Программы <b>cortex</b> против мировых лидеров</h1>
+    <p class="lead">Только реальные замеры на одном процессоре, с полной проверкой правильности. Ни одного выдуманного числа: каждая точка взята из CSV или отчёта PR.</p>
+    <div class="badges" id="badges"></div>
+  </header>
+
+  <section class="chart-card">
+    <div class="chart-top">
+      <div>
+        <h2 id="chartTitle"></h2>
+        <p id="chartSub" class="sub"></p>
+      </div>
+      <div class="selectors" id="selectors"></div>
+    </div>
+    <div id="chart" class="chart"></div>
+    <div id="tooltip" class="tooltip" hidden></div>
+    <p id="chartNote" class="note"></p>
+  </section>
+
+  <nav class="pillbar" aria-label="Режимы">
+    <div class="pills" id="catPills"></div>
+    <div class="sep"></div>
+    <div class="pills" id="metricPills"></div>
+  </nav>
+
+  <section class="table-card">
+    <div class="table-head"><h2>Таблица сравнения</h2><span class="sub" id="tableSub">Клик по заголовку — сортировка</span></div>
+    <div class="table-scroll"><table id="table"></table></div>
+  </section>
+
+  <section class="info">
+    <div><h3>Железо</h3><dl id="hw"></dl></div>
+    <div><h3>Компиляторы и библиотеки</h3><dl id="tc"></dl></div>
+    <div><h3>Проверка правильности</h3><dl id="ver"></dl></div>
+  </section>
+  <section class="info pending-box"><div><h3>Ожидают подключения</h3><ul id="pending"></ul></div></section>
+  <footer class="foot">Данные: <code>data/benchmarks.json</code>. Сгенерировано <span id="gen"></span>.</footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
